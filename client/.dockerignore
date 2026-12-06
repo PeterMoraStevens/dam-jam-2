@@ -1,0 +1,10 @@
+node_modules
+.next
+.convex
+.env*
+!.env.example
+npm-debug.log*
+*.tmp.*
+Dockerfile
+worker/Dockerfile
+docker-compose.yml

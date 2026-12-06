@@ -1,0 +1,33 @@
+# Coolify: create a "Docker Compose" resource pointing at this repo with base
+# directory /client. Set these in Coolify's environment variables:
+#   NEXT_PUBLIC_CONVEX_URL  your self-hosted Convex backend URL (CONVEX_SELF_HOSTED_URL)
+#   WORKER_SECRET           same value as on the Convex deployment
+# Then attach your domain to the `web` service (port 3000).
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL:?set NEXT_PUBLIC_CONVEX_URL}
+    environment:
+      - NEXT_PUBLIC_CONVEX_URL=${NEXT_PUBLIC_CONVEX_URL}
+    expose:
+      - "3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      - CONVEX_URL=${NEXT_PUBLIC_CONVEX_URL}
+      - WORKER_SECRET=${WORKER_SECRET:?set WORKER_SECRET}
+      - DOWNLOAD_CONCURRENCY=${DOWNLOAD_CONCURRENCY:-2}
+      - MAX_DURATION_SEC=${MAX_DURATION_SEC:-1800}
+    restart: unless-stopped
